@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연가보상비 산출 시스템 — 사용자 가이드 v1.0</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:#f0f4f8; color:#1a2332; min-height:100vh; }
+
+    /* ─── 헤더 ─── */
+    .top-bar { background:#1a2332; color:#fff; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-title { font-size:15px; font-weight:700; letter-spacing:0.5px; }
+    .top-bar-sub { font-size:12px; color:#8fa8c8; }
+    .back-btn { padding:7px 16px; background:transparent; border:1px solid #8fa8c8; border-radius:8px; color:#c8d8e8; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; transition:all 0.15s; }
+    .back-btn:hover { background:#2d4060; color:#fff; border-color:#fff; }
+
+    /* ─── 레이아웃 ─── */
+    .page-wrap { display:flex; gap:0; min-height:calc(100vh - 52px); }
+    .sidebar { width:240px; flex-shrink:0; background:#fff; border-right:1px solid #e2eaf5; padding:28px 0; position:sticky; top:0; height:calc(100vh - 52px); overflow-y:auto; }
+    .main { flex:1; padding:36px 40px; max-width:900px; }
+
+    /* ─── 사이드바 목차 ─── */
+    .toc-title { font-size:11px; font-weight:700; color:#8a97a8; letter-spacing:1.5px; text-transform:uppercase; padding:0 20px 8px; }
+    .toc-item { display:block; padding:7px 20px 7px 28px; font-size:13px; color:#6b7a90; text-decoration:none; border-left:3px solid transparent; transition:all 0.15s; line-height:1.4; }
+    .toc-item:hover { color:#4a6fa5; background:#f5f8ff; border-left-color:#4a6fa5; }
+    .toc-item.active { color:#4a6fa5; font-weight:700; background:#eef3fb; border-left-color:#4a6fa5; }
+    .toc-section { margin-top:16px; }
+    .toc-section:first-child { margin-top:0; }
+    .toc-divider { border:none; border-top:1px solid #eef0f3; margin:12px 20px; }
+
+    /* ─── 섹션 ─── */
+    .section { margin-bottom:52px; scroll-margin-top:20px; }
+    .section-tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 10px; border-radius:12px; background:#eef3fb; color:#4a6fa5; border:1px solid #c5d6f0; margin-bottom:10px; letter-spacing:0.5px; }
+    .section-title { font-size:22px; font-weight:800; color:#1a2332; margin-bottom:6px; }
+    .section-subtitle { font-size:14px; color:#6b7a90; margin-bottom:24px; line-height:1.6; }
+    .section-divider { border:none; border-top:2px solid #eef0f3; margin:20px 0 28px; }
+
+    /* ─── 히어로 ─── */
+    .hero { background:linear-gradient(135deg,#1a2332 0%,#2d4060 50%,#1a3a5c 100%); border-radius:16px; padding:40px 44px; margin-bottom:40px; color:#fff; }
+    .hero-badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 12px; border-radius:12px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#cde; margin-bottom:14px; }
+    .hero-title { font-size:28px; font-weight:900; letter-spacing:1px; margin-bottom:8px; }
+    .hero-sub { font-size:14px; color:#94b8d4; line-height:1.7; margin-bottom:24px; }
+    .hero-laws { display:flex; flex-wrap:wrap; gap:8px; }
+    .hero-law-tag { font-size:11.5px; font-weight:600; padding:4px 12px; border-radius:8px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#cde; }
+
+    /* ─── 플로우 차트 ─── */
+    .flow-wrap { display:flex; align-items:stretch; gap:0; flex-wrap:wrap; margin-bottom:10px; }
+    .flow-step { flex:1; min-width:150px; background:#fff; border:1.5px solid #d1d9e0; border-radius:12px; padding:18px 14px; text-align:center; position:relative; }
+    .flow-step.active-step { border-color:#4a6fa5; background:#f0f5fc; }
+    .flow-arrow { display:flex; align-items:center; padding:0 4px; color:#8a97a8; font-size:18px; font-weight:700; align-self:center; }
+    .flow-num { width:28px; height:28px; border-radius:50%; background:#4a6fa5; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; }
+    .flow-step-title { font-size:13px; font-weight:700; color:#1a2332; margin-bottom:4px; }
+    .flow-step-sub { font-size:11px; color:#6b7a90; line-height:1.5; }
+
+    /* ─── 카드 ─── */
+    .card { background:#fff; border:1.5px solid #e2eaf5; border-radius:12px; padding:24px 26px; margin-bottom:16px; }
+    .card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1.5px solid #eef0f3; }
+    .card-icon { font-size:20px; }
+    .card-title-text { font-size:15px; font-weight:700; color:#1a2332; }
+    .card-badge { font-size:11px; font-weight:700; padding:2px 9px; border-radius:10px; }
+    .cb-blue  { background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe; }
+    .cb-green { background:#dcfce7; color:#166534; border:1px solid #bbf7d0; }
+    .cb-orange{ background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
+    .cb-red   { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+
+    /* ─── 단계 목록 ─── */
+    .step-list { list-style:none; counter-reset:step; }
+    .step-list li { counter-increment:step; display:flex; gap:12px; margin-bottom:12px; padding:12px 14px; background:#f8fafc; border-radius:9px; border-left:3px solid #4a6fa5; align-items:flex-start; }
+    .step-list li::before { content:counter(step); display:flex; align-items:center; justify-content:center; width:22px; height:22px; min-width:22px; background:#4a6fa5; color:#fff; border-radius:50%; font-size:11px; font-weight:800; margin-top:1px; }
+    .step-list li .step-content { flex:1; }
+    .step-list li .step-title { font-size:13.5px; font-weight:700; color:#1a2332; margin-bottom:3px; }
+    .step-list li .step-desc  { font-size:12.5px; color:#6b7a90; line-height:1.6; }
+    .step-list li .step-tip   { font-size:12px; color:#4a6fa5; background:#eef3fb; padding:4px 10px; border-radius:6px; margin-top:6px; display:inline-block; }
+
+    /* ─── 법령 박스 ─── */
+    .law-box { background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+    .law-box-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+    .law-box-icon { font-size:18px; }
+    .law-box-title { font-size:14px; font-weight:800; color:#92400e; }
+    .law-box-sub { font-size:11px; color:#b45309; background:#fef3c7; padding:2px 8px; border-radius:6px; font-weight:600; }
+    .law-article { font-size:13px; color:#78350f; line-height:1.9; }
+    .law-article strong { color:#92400e; }
+    .law-article .indent { padding-left:16px; display:block; }
+    .law-cite { font-size:11px; color:#a16207; margin-top:8px; padding-top:8px; border-top:1px solid #fde68a; }
+
+    /* ─── 체크리스트 ─── */
+    .check-list { list-style:none; }
+    .check-list li { display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid #eef0f3; font-size:13.5px; }
+    .check-list li:last-child { border-bottom:none; }
+    .check-ok  { color:#16a34a; font-size:15px; flex-shrink:0; margin-top:1px; }
+    .check-no  { color:#dc2626; font-size:15px; flex-shrink:0; margin-top:1px; }
+    .check-warn{ color:#d97706; font-size:15px; flex-shrink:0; margin-top:1px; }
+    .check-text { flex:1; }
+    .check-text strong { color:#1a2332; font-weight:700; }
+    .check-text span { color:#6b7a90; font-size:12.5px; display:block; margin-top:2px; line-height:1.5; }
+
+    /* ─── 표 ─── */
+    .guide-table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:8px; }
+    .guide-table th { background:#f0f4f8; color:#344054; font-weight:700; padding:9px 12px; border:1px solid #d1d9e0; text-align:center; }
+    .guide-table td { padding:8px 12px; border:1px solid #e2eaf5; vertical-align:top; }
+    .guide-table td.tc { text-align:center; }
+    .guide-table tr:nth-child(even) td { background:#fafbfc; }
+    .guide-table td.ok  { color:#16a34a; font-weight:700; text-align:center; }
+    .guide-table td.no  { color:#dc2626; font-weight:700; text-align:center; }
+    .guide-table td.th  { background:#f0f4f8; font-weight:700; color:#344054; }
+
+    /* ─── 계산식 박스 ─── */
+    .formula-box { background:#1a2332; border-radius:12px; padding:22px 26px; margin-bottom:16px; color:#fff; }
+    .formula-title { font-size:12px; color:#8fa8c8; letter-spacing:1px; margin-bottom:12px; }
+    .formula-main { font-size:17px; font-weight:800; color:#7ec8f0; letter-spacing:0.5px; margin-bottom:8px; font-family:'Courier New',monospace; }
+    .formula-sub { font-size:13px; color:#94b8d4; line-height:1.9; }
+    .formula-highlight { color:#fde68a; font-weight:700; }
+
+    /* ─── 경고/팁 박스 ─── */
+    .alert-box { border-radius:10px; padding:14px 18px; margin-bottom:14px; display:flex; gap:12px; align-items:flex-start; }
+    .alert-info    { background:#eff6ff; border:1.5px solid #bfdbfe; }
+    .alert-warning { background:#fffbeb; border:1.5px solid #fde68a; }
+    .alert-danger  { background:#fef2f2; border:1.5px solid #fca5a5; }
+    .alert-success { background:#f0fdf4; border:1.5px solid #bbf7d0; }
+    .alert-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+    .alert-body { flex:1; }
+    .alert-title { font-size:13.5px; font-weight:700; margin-bottom:4px; }
+    .alert-info    .alert-title { color:#1d4ed8; }
+    .alert-warning .alert-title { color:#92400e; }
+    .alert-danger  .alert-title { color:#991b1b; }
+    .alert-success .alert-title { color:#166534; }
+    .alert-text { font-size:12.5px; color:#374151; line-height:1.7; }
+
+    /* ─── FAQ ─── */
+    .faq-item { border:1.5px solid #e2eaf5; border-radius:10px; margin-bottom:10px; overflow:hidden; }
+    .faq-q { display:flex; align-items:flex-start; gap:10px; padding:14px 18px; cursor:pointer; background:#fff; user-select:none; }
+    .faq-q:hover { background:#f5f8ff; }
+    .faq-q-badge { font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4a6fa5; color:#fff; flex-shrink:0; margin-top:1px; }
+    .faq-q-text { font-size:13.5px; font-weight:600; color:#1a2332; flex:1; line-height:1.5; }
+    .faq-arrow { font-size:12px; color:#8a97a8; transition:transform 0.2s; flex-shrink:0; margin-top:3px; }
+    .faq-a { display:none; padding:0 18px 14px 40px; font-size:13px; color:#374151; line-height:1.8; background:#f8fafc; border-top:1px solid #e2eaf5; }
+    .faq-item.open .faq-a { display:block; }
+    .faq-item.open .faq-arrow { transform:rotate(90deg); }
+
+    /* ─── 푸터 ─── */
+    .guide-footer { background:#1a2332; color:#8fa8c8; padding:28px 40px; font-size:12px; line-height:2; margin-top:40px; }
+    .guide-footer strong { color:#c8d8e8; }
+
+    /* ─── 법령 요약 카드 ─── */
+    .law-summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+    .law-card { background:#fff; border:1.5px solid #e2eaf5; border-radius:10px; padding:16px 18px; }
+    .law-card-title { font-size:12px; font-weight:700; color:#4a6fa5; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+    .law-card-body  { font-size:12.5px; color:#374151; line-height:1.8; }
+    .law-card-body strong { color:#1a2332; }
+
+    /* ─── 인쇄 ─── */
+    @media print {
+      body { background:#fff; }
+      .top-bar { background:#1a2332 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .sidebar { display:none; }
+      .page-wrap { display:block; }
+      .main { padding:20px; max-width:100%; }
+      .hero { background:#1a2332 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .formula-box { background:#1a2332 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .section { page-break-inside:avoid; }
+      .faq-a { display:block !important; }
+    }
+
+    @media (max-width:768px) {
+      .sidebar { display:none; }
+      .main { padding:20px 16px; }
+      .hero { padding:24px 20px; }
+      .hero-title { font-size:20px; }
+      .law-summary-grid { grid-template-columns:1fr; }
+      .flow-wrap { flex-direction:column; }
+      .flow-arrow { transform:rotate(90deg); align-self:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 상단 바 -->
+<div class="top-bar">
+  <div>
+    <div class="top-bar-title">연가보상비 산출 시스템 — 사용자 가이드</div>
+    <div class="top-bar-sub">울산대학교 총무처 총무인사팀 &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp; 최종 업데이트: 2026.03.17</div>
+  </div>
+  <a id="backLink" href="index.html" class="back-btn">← 계산기로 돌아가기</a>
+</div>
+
+<div class="page-wrap">
+
+  <!-- 사이드바 목차 -->
+  <nav class="sidebar">
+    <div class="toc-section">
+      <div class="toc-title">시작하기</div>
+      <a class="toc-item" href="#overview">프로그램 개요</a>
+      <a class="toc-item" href="#flow">전체 사용 흐름</a>
+    </div>
+    <hr class="toc-divider">
+    <div class="toc-section">
+      <div class="toc-title">탭별 사용법</div>
+      <a class="toc-item" href="#tab-list">① 직원 목록</a>
+      <a class="toc-item" href="#tab-info">② 기본정보</a>
+      <a class="toc-item" href="#tab-leave">③ 잔여연차</a>
+      <a class="toc-item" href="#tab-comp">④ 연가보상비</a>
+    </div>
+    <hr class="toc-divider">
+    <div class="toc-section">
+      <div class="toc-title">법령 해설</div>
+      <a class="toc-item" href="#law-accrual">연차 발생 기준</a>
+      <a class="toc-item" href="#law-wage">통상임금 판단</a>
+      <a class="toc-item" href="#law-extinc">소멸시효</a>
+      <a class="toc-item" href="#law-formula">계산 공식</a>
+    </div>
+    <hr class="toc-divider">
+    <div class="toc-section">
+      <div class="toc-title">검증 &amp; 참고</div>
+      <a class="toc-item" href="#cross-check">크로스체크 포인트</a>
+      <a class="toc-item" href="#excel">엑셀 업로드 가이드</a>
+      <a class="toc-item" href="#faq">자주 묻는 질문</a>
+      <a class="toc-item" href="#lawref">관련 법령 목록</a>
+    </div>
+  </nav>
+
+  <!-- 본문 -->
+  <main class="main">
+
+    <!-- 히어로 -->
+    <div class="hero" id="overview">
+      <div class="hero-badge">사용자 가이드 v1.0</div>
+      <div class="hero-title">연가보상비 산출 시스템</div>
+      <div class="hero-sub">
+        계약직·무기계약직 직원의 <strong style="color:#fff;">연가보상비</strong>를 정확하게 산출하기 위한 시스템입니다.<br>
+        통상임금 구성, 연차 발생 현황, 소멸시효를 반영하여 법령에 근거한 결과를 제공합니다.
+      </div>
+      <div class="hero-laws">
+        <span class="hero-law-tag">⚖️ 근로기준법 제60조 (연차유급휴가)</span>
+        <span class="hero-law-tag">⚖️ 근로기준법 제49조 (임금채권 소멸시효)</span>
+        <span class="hero-law-tag">⚖️ 근로기준법 시행령 제6조 (통상임금)</span>
+        <span class="hero-law-tag">⚖️ 대법원 2024.12.19. 2023다302838 (통상임금 고정성 폐기)</span>
+      </div>
+    </div>
+
+    <!-- 전체 흐름 -->
+    <div class="section" id="flow">
+      <div class="section-tag">STEP BY STEP</div>
+      <div class="section-title">전체 사용 흐름</div>
+      <div class="section-subtitle">4개 탭을 순서대로 진행하면 연가보상비가 자동 산출됩니다.</div>
+
+      <div class="flow-wrap">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-step-title">직원 등록</div>
+          <div class="flow-step-sub">엑셀 업로드 또는<br>개별 직접 입력</div>
+        </div>
+        <div class="flow-arrow">›</div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-step-title">기본정보 입력</div>
+          <div class="flow-step-sub">임용일·퇴직일·<br>직종 입력</div>
+        </div>
+        <div class="flow-arrow">›</div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-step-title">잔여연차 확인</div>
+          <div class="flow-step-sub">연차 발생 계산<br>소멸시효 적용</div>
+        </div>
+        <div class="flow-arrow">›</div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-step-title">연가보상비 산출</div>
+          <div class="flow-step-sub">통상임금 입력<br>최종 금액 계산</div>
+        </div>
+        <div class="flow-arrow">›</div>
+        <div class="flow-step active-step">
+          <div class="flow-num" style="background:#2d6a4f;">✓</div>
+          <div class="flow-step-title">PDF 출력</div>
+          <div class="flow-step-sub">산출내역서<br>저장·보관</div>
+        </div>
+      </div>
+
+      <div class="alert-box alert-info" style="margin-top:14px;">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">자동 저장 기능</div>
+          <div class="alert-text">탭을 이동하거나 '계산하기' 버튼을 누를 때마다 입력 내용이 <strong>직원 목록에 자동 저장</strong>됩니다. 따로 저장 버튼을 누를 필요가 없습니다. 단, 브라우저를 닫으면 데이터는 사라집니다(임시 저장).</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 탭① 직원 목록 ══════════ -->
+    <div class="section" id="tab-list">
+      <div class="section-tag">① 직원 목록 탭</div>
+      <div class="section-title">직원 목록 관리</div>
+      <div class="section-subtitle">여러 직원을 한꺼번에 등록하고 관리합니다. 엑셀 업로드 또는 개별 입력 모두 지원합니다.</div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📤</span>
+          <span class="card-title-text">방법 A — 엑셀 일괄 업로드</span>
+          <span class="card-badge cb-blue">권장 (다수 직원)</span>
+        </div>
+        <ol class="step-list">
+          <li>
+            <div class="step-content">
+              <div class="step-title">엑셀 양식 다운로드</div>
+              <div class="step-desc">「📥 엑셀 양식」 버튼을 클릭하면 <strong>직원연가보상비_입력양식.csv</strong> 파일이 다운로드됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">양식에 데이터 입력</div>
+              <div class="step-desc">엑셀에서 파일을 열고 아래 15개 열에 맞춰 직원 정보를 입력합니다.</div>
+              <table class="guide-table" style="margin-top:10px;">
+                <thead><tr><th>열</th><th>항목</th><th>입력 예시</th><th>필수</th></tr></thead>
+                <tbody>
+                  <tr><td class="tc">A</td><td>사번</td><td>123456</td><td class="ok">●</td></tr>
+                  <tr><td class="tc">B</td><td>성명</td><td>홍길동</td><td class="ok">●</td></tr>
+                  <tr><td class="tc">C</td><td>소속</td><td>총무처 총무인사팀</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">D</td><td>직종</td><td>계약직 / 정규직 / 무기계약직</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">E</td><td>임용일</td><td>2020-03-01 (YYYY-MM-DD)</td><td class="ok">●</td></tr>
+                  <tr><td class="tc">F</td><td>퇴직예정일</td><td>2026-03-31 (YYYY-MM-DD)</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">G</td><td>퇴직사유</td><td>계약만료</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">H</td><td>기본급</td><td>2300000</td><td class="ok">●</td></tr>
+                  <tr><td class="tc">I</td><td>정액식대</td><td>200000</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">J~N</td><td>직급·직무·기술·근속수당, 상여금</td><td>0</td><td class="tc">-</td></tr>
+                  <tr><td class="tc">O</td><td>잔여연차일수</td><td>10</td><td class="ok">●</td></tr>
+                </tbody>
+              </table>
+              <div class="step-tip">⚠️ 날짜는 반드시 YYYY-MM-DD 형식(예: 2020-03-01)으로 입력하세요</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">파일 업로드</div>
+              <div class="step-desc">「📤 엑셀 업로드」 버튼 클릭 → 저장한 파일 선택 → 자동으로 목록에 추가됩니다.</div>
+              <div class="step-tip">💡 .xlsx / .xls / .csv 파일 모두 지원합니다</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">✏️</span>
+          <span class="card-title-text">방법 B — 개별 직접 입력</span>
+          <span class="card-badge cb-green">소수 직원 또는 수정 시</span>
+        </div>
+        <ol class="step-list">
+          <li>
+            <div class="step-content">
+              <div class="step-title">「+ 직원 추가」 클릭</div>
+              <div class="step-desc">② 기본정보 탭으로 자동 이동됩니다. 편집 표시 바에 <strong>「신규 입력」</strong>이 표시됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">② → ③ → ④ 탭 순서로 정보 입력</div>
+              <div class="step-desc">탭을 이동할 때마다 자동 저장됩니다. 최종적으로 ④에서 「계산하기」를 누르면 완료됩니다.</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">⚡</span>
+          <span class="card-title-text">전체 일괄 계산 &amp; 결과 내보내기</span>
+        </div>
+        <ul class="check-list">
+          <li>
+            <span class="check-ok">▶</span>
+            <div class="check-text">
+              <strong>⚡ 전체 일괄 계산</strong>
+              <span>엑셀 업로드 후 이 버튼 하나로 모든 직원의 연가보상비를 한 번에 계산합니다. (기본급 + 잔여연차 입력 직원에 한함)</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-ok">▶</span>
+            <div class="check-text">
+              <strong>📊 결과 엑셀 다운로드</strong>
+              <span>계산 완료된 직원의 임금 상세 내역 + 연가보상비를 CSV로 저장합니다. 업무 보고서 작성에 활용하세요.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-warn">▶</span>
+            <div class="check-text">
+              <strong>🗑 목록 초기화</strong>
+              <span>모든 직원 데이터를 삭제합니다. 실행 전 확인 메시지가 표시됩니다.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 탭② 기본정보 ══════════ -->
+    <div class="section" id="tab-info">
+      <div class="section-tag">② 기본정보 탭</div>
+      <div class="section-title">인적사항 입력</div>
+      <div class="section-subtitle">직원의 기본 인적사항과 재직 기간을 입력합니다. 임용일·퇴직일은 ③ 잔여연차 탭의 연차 계산에 자동으로 연동됩니다.</div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">👤</span>
+          <span class="card-title-text">입력 항목 안내</span>
+        </div>
+        <table class="guide-table">
+          <thead><tr><th>항목</th><th>입력 내용</th><th>주의사항</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="th">성명</td>
+              <td>직원 성명</td>
+              <td>목록 식별에 사용되므로 정확하게 입력</td>
+            </tr>
+            <tr>
+              <td class="th">사번</td>
+              <td>숫자 사번 (최대 10자리)</td>
+              <td>숫자만 입력 가능</td>
+            </tr>
+            <tr>
+              <td class="th">소속</td>
+              <td>부서명 (예: 총무처 총무인사팀)</td>
+              <td>PDF 출력 시 표기됨</td>
+            </tr>
+            <tr>
+              <td class="th">직종</td>
+              <td>계약직 / 정규직 / 무기계약직</td>
+              <td>드롭다운에서 선택</td>
+            </tr>
+            <tr>
+              <td class="th">임용일 ★</td>
+              <td>최초 계약 시작일 (YYYY-MM-DD)</td>
+              <td>연차 발생 기산점 — 정확히 입력 필수</td>
+            </tr>
+            <tr>
+              <td class="th">퇴직(예정)일</td>
+              <td>퇴직일 또는 계약 종료 예정일</td>
+              <td>입력 시 연차 계산 종료일로 사용됨</td>
+            </tr>
+            <tr>
+              <td class="th">퇴직사유</td>
+              <td>계약만료 / 의원면직 / 당연퇴직 / 해고 / 정년퇴직 / 기타</td>
+              <td>직접 입력 또는 드롭다운 선택 가능</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert-box alert-warning">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">임용일 입력 시 주의 — 계약 갱신자</div>
+          <div class="alert-text">
+            계약직에서 무기계약직으로 전환된 직원의 경우, <strong>최초 계약일</strong>을 임용일로 입력해야 합니다.<br>
+            전환일을 입력하면 연속 근속 기간이 단절되어 연차 발생이 과소 계산될 수 있습니다.<br>
+            <em>근로기준법 제60조의 연차는 동일 사용자와의 연속 근로 기간을 기준으로 합니다.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 탭③ 잔여연차 ══════════ -->
+    <div class="section" id="tab-leave">
+      <div class="section-tag">③ 잔여연차 탭</div>
+      <div class="section-title">잔여연차 계산</div>
+      <div class="section-subtitle">연차 발생 현황을 계산하고, 소멸시효 3년을 적용하여 유효한 잔여 연차를 산출합니다.</div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📋</span>
+          <span class="card-title-text">A. 연차 발생 현황 계산 (자동)</span>
+          <span class="card-badge cb-blue">권장</span>
+        </div>
+        <ol class="step-list">
+          <li>
+            <div class="step-content">
+              <div class="step-title">계약 기간 확인</div>
+              <div class="step-desc">「최초 계약일자」와 「퇴직일」이 ② 기본정보에서 자동으로 연동됩니다. 값이 없으면 직접 입력합니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「연차 발생 현황 계산」 버튼 클릭</div>
+              <div class="step-desc">근로기준법 제60조에 따라 <strong>1년차 월별 연차(제2항, 최대 11일)</strong>와 <strong>연도별 만근 연차(제1항, 15~25일)</strong>가 자동 계산됩니다. 두 연차는 상계 없이 별개 부여됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「↓ 아래 연차 표에 자동 적용」 클릭</div>
+              <div class="step-desc">연도별 발생 일수가 잔여연차 표에 자동으로 채워집니다. 사용한 연차만 수동으로 입력하면 됩니다.</div>
+              <div class="step-tip">💡 연차 발생 현황만 PDF로 출력하려면 「🖨️ PDF」 버튼을 사용하세요</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">소멸시효일 확인 <span class="card-badge cb-blue" style="font-size:10px;padding:1px 7px;border-radius:6px;vertical-align:middle;">신규</span></div>
+              <div class="step-desc">
+                발생 현황 테이블의 <strong>「소멸시효일」 열</strong>에서 각 연차별 권리 소멸 예정일을 확인할 수 있습니다.<br>
+                소멸시효일 = 발생일 + 사용기간(1년) + 소멸시효(3년) = <strong>발생일 + 4년</strong><br>
+                소멸시효 기준일 이전에 도래한 날짜는 <span style="color:#dc2626;font-weight:700;">붉은색</span>으로 강조 표시됩니다.
+              </div>
+              <div class="step-tip">📌 근거: 근로기준법 제49조 / 대법원 2019다292173 — 사용기간 만료일 다음날부터 3년</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <span class="card-title-text">B. 잔여연차 계산 (소멸시효 적용)</span>
+        </div>
+        <ol class="step-list">
+          <li>
+            <div class="step-content">
+              <div class="step-title">소멸시효 기준일 확인</div>
+              <div class="step-desc">기본값은 <strong>오늘 날짜</strong>입니다. 특정 일자 기준으로 계산하려면 날짜를 변경하세요.<br>
+              기준일을 변경하면 <strong>연차 발생 현황</strong>과 <strong>잔여연차 계산</strong> 두 테이블의 소멸 색상이 동시에 갱신됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">연도별 발생·사용 연차 및 소멸시효일 확인 <span class="card-badge cb-blue" style="font-size:10px;padding:1px 7px;border-radius:6px;vertical-align:middle;">신규</span></div>
+              <div class="step-desc">
+                잔여연차 테이블의 <strong>「소멸시효일」 열</strong>에서 각 연도 연차의 권리 소멸 예정일을 확인하세요.<br>
+                · 임용일 입력 시: 입사기념일(해당 년차) + 4년 → <strong>날짜 단위 정밀 계산</strong><br>
+                · 임용일 미입력 시: 해당 연도말(12/31) + 3년 기준 적용<br>
+                소멸된 연차는 <span style="color:#dc2626;font-weight:700;">붉은색</span>, 유효한 연차는 회색으로 표시됩니다.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「잔여연차 계산하기」 클릭</div>
+              <div class="step-desc">소멸 연차를 제외한 <strong>유효 잔여연차</strong>가 산출됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「④ 연가보상비 계산에 적용」 클릭</div>
+              <div class="step-desc">유효 잔여연차가 ④ 연가보상비 탭의 「잔여 연차 일수」에 자동으로 입력됩니다.</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="alert-box alert-warning">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">소멸 연차는 보상 불가</div>
+          <div class="alert-text">
+            소멸시효(3년)가 지난 연차는 연가보상비 청구 권리가 없습니다 (근로기준법 제49조).<br>
+            단, 사용자 귀책 사유로 연차를 사용하지 못한 경우 소멸시효 주장이 제한될 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 탭④ 연가보상비 ══════════ -->
+    <div class="section" id="tab-comp">
+      <div class="section-tag">④ 연가보상비 탭</div>
+      <div class="section-title">연가보상비 산출</div>
+      <div class="section-subtitle">통상임금 구성 항목을 입력하면 시급이 계산되고, 잔여연차와 곱하여 연가보상비가 산출됩니다.</div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">💰</span>
+          <span class="card-title-text">통상임금 항목 입력</span>
+          <span class="card-badge cb-orange">법령 기준 신중 입력</span>
+        </div>
+        <table class="guide-table">
+          <thead><tr><th>항목</th><th>통상임금 여부</th><th>입력 내용</th></tr></thead>
+          <tbody>
+            <tr><td class="th">기본급 (월정급여)</td><td class="ok">✅ 포함</td><td>매월 고정 지급되는 기본 임금</td></tr>
+            <tr><td class="th">정액 식비 (정액식대)</td><td class="ok">✅ 포함</td><td>전 직원에게 매월 동일 금액 지급 시 포함 <br><small style="color:#6b7a90;">(대법원 2013다28926)</small></td></tr>
+            <tr><td class="th">직급·직책수당</td><td class="ok">✅ 포함</td><td>직급에 따라 일률적으로 지급</td></tr>
+            <tr><td class="th">직무수당</td><td class="ok">✅ 포함</td><td>담당 직무별 고정 지급</td></tr>
+            <tr><td class="th">기술·자격수당</td><td class="ok">✅ 포함</td><td>자격증 보유자 고정 지급</td></tr>
+            <tr><td class="th">근속수당</td><td class="ok">✅ 포함</td><td>근속 기간에 따른 정기 고정 지급</td></tr>
+            <tr><td class="th">정기상여금 (월환산)</td><td class="ok">✅ 포함</td><td>연간 총액 ÷ 12 입력 <br><small style="color:#6b7a90;">(대법원 2024.12.19. 전원합의체 — 고정성 요건 폐기)</small></td></tr>
+            <tr><td class="th" style="color:#dc2626;">연장·야간·휴일수당</td><td class="no">❌ 제외</td><td>초과근로 대가 — 통상임금 제외</td></tr>
+            <tr><td class="th" style="color:#dc2626;">실비 교통비</td><td class="no">❌ 제외</td><td>실비 변상 성격</td></tr>
+            <tr><td class="th" style="color:#dc2626;">KPI·성과급</td><td class="no">❌ 제외</td><td>조건부 지급 — 고정성 없음</td></tr>
+            <tr><td class="th" style="color:#dc2626;">일·숙직수당</td><td class="no">❌ 제외</td><td>부정기적 실비 보전 성격</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🔢</span>
+          <span class="card-title-text">계산 및 PDF 출력</span>
+        </div>
+        <ol class="step-list">
+          <li>
+            <div class="step-content">
+              <div class="step-title">「잔여 연차 일수」 확인</div>
+              <div class="step-desc">③ 탭에서 「④ 연가보상비 계산에 적용」을 눌렀다면 자동으로 입력되어 있습니다. 없으면 직접 입력합니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「계산하기」 클릭</div>
+              <div class="step-desc">시급(월통상임금 ÷ 209, 원단위 올림)과 연가보상비(시급 × 잔여연차 × 8h)가 자동 산출됩니다.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">「🖨️ 연가보상비 산출내역서 PDF」 클릭</div>
+              <div class="step-desc">인적사항 · 연차발생현황 · 연차사용현황 · 통상임금 구성 · 산출내역이 모두 포함된 공식 문서가 출력됩니다.</div>
+              <div class="step-tip">💡 브라우저의 인쇄 다이얼로그에서 「PDF로 저장」을 선택하세요</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 법령 해설 ══════════ -->
+    <div class="section" id="law-accrual">
+      <div class="section-tag">법령 해설</div>
+      <div class="section-title">연차 발생 기준</div>
+      <div class="section-subtitle">근로기준법 제60조에 따른 연차유급휴가 발생 기준입니다.</div>
+
+      <div class="law-box">
+        <div class="law-box-header">
+          <span class="law-box-icon">⚖️</span>
+          <span class="law-box-title">근로기준법 제60조 (연차유급휴가)</span>
+          <span class="law-box-sub">최신 개정 반영</span>
+        </div>
+        <div class="law-article">
+          <strong>① 1년간 80% 이상 출근한 근로자</strong>에게 15일의 유급휴가를 주어야 한다.<br><br>
+          <strong>② 계속하여 근로한 기간이 1년 미만인 근로자</strong> 또는 1년간 80% 미만 출근한 근로자에게는
+          <span class="indent">1개월 개근 시 1일의 유급휴가를 주어야 한다.</span><br><br>
+          <strong style="text-decoration:line-through;color:#9ca3af;">③ (삭제)</strong>
+          <span class="indent" style="text-decoration:line-through;color:#9ca3af;">제①항에 따른 휴가는 제②항에 따른 휴가를 이미 사용한 경우에는 그 사용한 일수를 빼고 준다.</span>
+          <span style="font-size:11px;color:#ef4444;font-weight:600;margin-left:6px;">← 2017.11.28. 삭제, 2018.5.29. 시행</span><br><br>
+          <strong>④ 3년 이상 계속 근로한 근로자</strong>에게는 제①항에 따른 휴가에
+          <span class="indent">최초 1년을 초과하는 계속 근로 연수 매 2년에 대하여 1일을 가산한 유급휴가를 주어야 한다.</span>
+          <span class="indent">이 경우 가산휴가를 포함한 총 휴가일수는 <strong>25일을 한도</strong>로 한다.</span>
+        </div>
+        <div class="law-cite">출처: 근로기준법 제60조 (법률 제19611호)</div>
+      </div>
+
+      <table class="guide-table">
+        <thead>
+          <tr><th>근속기간</th><th>연차 발생 일수</th><th>비고</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1개월 이상 ~ 1년 미만</td><td class="tc">매 1개월 개근 시 1일 (최대 11일)</td><td>입사 후 1개월마다 발생</td></tr>
+          <tr><td>1년 이상 ~ 3년 미만</td><td class="tc"><strong>15일</strong></td><td>월별연차(최대 11일)와 <strong>별개 부여</strong> — 상계 없음</td></tr>
+          <tr><td>3년 이상 ~ 5년 미만</td><td class="tc"><strong>16일</strong></td><td>+1일 가산 (3년차부터)</td></tr>
+          <tr><td>5년 이상 ~ 7년 미만</td><td class="tc"><strong>17일</strong></td><td>+1일 가산</td></tr>
+          <tr><td>7년 이상 ~ 9년 미만</td><td class="tc"><strong>18일</strong></td><td>+1일 가산</td></tr>
+          <tr><td>…</td><td class="tc">…</td><td>매 2년마다 +1일</td></tr>
+          <tr><td>21년 이상</td><td class="tc"><strong>25일 (상한)</strong></td><td>최대 상한</td></tr>
+        </tbody>
+      </table>
+
+      <div class="alert-box alert-info" style="margin-top:14px;">
+        <div class="alert-icon">⚖️</div>
+        <div class="alert-body">
+          <div class="alert-title">월별연차와 만근연차는 별개 — 상계(차감) 없음</div>
+          <div class="alert-text">
+            <strong>근로기준법 제60조 제3항(상계 조항)은 2017.11.28. 삭제, 2018.5.29. 시행</strong>되었습니다.<br>
+            현행법상 월별연차(제2항, 최대 11일)와 만근연차(제1항, 15일~)는 <strong>완전히 별개로 발생</strong>하며,
+            한쪽을 사용하거나 보상받더라도 다른 쪽에서 차감되지 않습니다.<br>
+            예) 1년 3개월 근무: 월별 11일 + 만근 15일 = <strong>최대 26일</strong> 전액 보상 가능.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <div class="section" id="law-wage">
+      <div class="section-tag">법령 해설</div>
+      <div class="section-title">통상임금 판단 기준</div>
+      <div class="section-subtitle">통상임금은 소정근로에 대한 정기적·일률적·고정적 임금입니다. 2024년 대법원 전원합의체 판결로 고정성 요건이 폐기되었습니다.</div>
+
+      <div class="law-box">
+        <div class="law-box-header">
+          <span class="law-box-icon">⚖️</span>
+          <span class="law-box-title">근로기준법 시행령 제6조 (통상임금)</span>
+        </div>
+        <div class="law-article">
+          <strong>① "통상임금"</strong>이란 근로자에게 정기적이고 일률적으로 소정근로 또는 총 근로에 대하여
+          <span class="indent">지급하기로 정한 시간급 금액, 일급 금액, 주급 금액, 월급 금액 또는 도급 금액을 말한다.</span><br><br>
+          <strong>시급 계산 기준 (월급제)</strong><br>
+          <span class="indent">월 통상임금 ÷ <strong>209시간</strong> (= 주40h + 주휴8h) × 52주 ÷ 12개월 + 주휴시간</span>
+        </div>
+        <div class="law-cite">출처: 근로기준법 시행령 제6조</div>
+      </div>
+
+      <div class="law-box" style="background:#f0fdf4; border-color:#bbf7d0;">
+        <div class="law-box-header">
+          <span class="law-box-icon">🏛️</span>
+          <span class="law-box-title" style="color:#166534;">대법원 2024.12.19. 전원합의체 판결 (2023다302838)</span>
+          <span class="law-box-sub" style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0;">중요 변경</span>
+        </div>
+        <div class="law-article" style="color:#14532d;">
+          <strong>고정성 요건 폐기:</strong> 종래 통상임금 요건이었던 「고정성(어떤 근로자가 특정 시점에 재직하거나 일정 근로를 제공하면
+          반드시 지급될 것이 예정된 성질)」 요건을 <strong>폐기</strong>하였습니다.<br><br>
+          <strong>핵심 변경 내용:</strong>
+          <span class="indent">• 재직 조건부 상여금 → 통상임금 <strong>포함 가능</strong></span>
+          <span class="indent">• 출근율 조건부 수당 → 통상임금 포함 여부 개별 판단 필요</span>
+          <span class="indent">• 정기상여금(연 2~600% 등) → 통상임금 <strong>포함</strong></span>
+        </div>
+        <div class="law-cite" style="color:#166534; border-top-color:#bbf7d0;">대법원 2024.12.19. 선고 2023다302838 전원합의체 판결</div>
+      </div>
+
+      <div class="alert-box alert-danger">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-body">
+          <div class="alert-title">정기상여금 입력 시 반드시 확인</div>
+          <div class="alert-text">
+            정기상여금은 <strong>연간 지급 총액 ÷ 12</strong>를 입력합니다.<br>
+            예) 기본급의 400%를 연 4회(분기) 지급 시: (기본급 × 4) ÷ 12 = 월 환산액<br>
+            재직 조건이 있는 상여금도 2024년 판결에 따라 통상임금에 포함되므로, 기관 내부 규정을 확인 후 입력하세요.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <div class="section" id="law-extinc">
+      <div class="section-tag">법령 해설</div>
+      <div class="section-title">임금채권 소멸시효 (3년)</div>
+      <div class="section-subtitle">연가보상비는 임금채권이므로 소멸시효 3년이 적용됩니다.</div>
+
+      <div class="law-box">
+        <div class="law-box-header">
+          <span class="law-box-icon">⚖️</span>
+          <span class="law-box-title">근로기준법 제49조 (임금채권의 소멸시효)</span>
+        </div>
+        <div class="law-article">
+          이 법에 따른 <strong>임금채권은 3년간 행사하지 아니하면 시효로 소멸</strong>한다.
+        </div>
+        <div class="law-cite">출처: 근로기준법 제49조</div>
+      </div>
+
+      <table class="guide-table">
+        <thead><tr><th>연차 구분</th><th>발생 예시</th><th>소멸시효일 (회계연도 기준)</th><th>2026년 기준</th></tr></thead>
+        <tbody>
+          <tr><td>만근연차 2026년 발생</td><td class="tc">2026. 03. 01.</td><td class="tc">2029. 12. 31.</td><td class="ok">유효</td></tr>
+          <tr><td>만근연차 2025년 발생</td><td class="tc">2025. 03. 01.</td><td class="tc">2028. 12. 31.</td><td class="ok">유효</td></tr>
+          <tr><td>만근연차 2024년 발생</td><td class="tc">2024. 03. 01.</td><td class="tc">2027. 12. 31.</td><td class="ok">유효</td></tr>
+          <tr><td>월별연차 2023년 발생</td><td class="tc">2023. 04. 01.</td><td class="tc">2027. 04. 01.</td><td class="ok">유효</td></tr>
+          <tr><td>만근연차 2022년 발생</td><td class="tc">2022. 03. 01.</td><td class="tc">2025. 12. 31.</td><td class="no">소멸</td></tr>
+          <tr><td>2022년 이전</td><td class="tc">–</td><td class="tc">–</td><td class="no">소멸</td></tr>
+        </tbody>
+      </table>
+
+      <div class="alert-box alert-info" style="margin-top:14px;">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">소멸시효 기산점</div>
+          <div class="alert-text">
+            연차유급휴가 미사용에 따른 금전보상 청구권은 <strong>휴가를 사용할 수 있는 기간이 끝난 날의 다음 날</strong>부터 기산합니다.
+            통상 1년 단위로 부여되는 연차는 해당 연도 말(12/31) 또는 회계연도 말이 기산점이 됩니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <div class="section" id="law-formula">
+      <div class="section-tag">법령 해설</div>
+      <div class="section-title">연가보상비 계산 공식</div>
+
+      <div class="formula-box">
+        <div class="formula-title">■ 연가보상비 산출 공식 (근로기준법 시행령 제6조)</div>
+        <div class="formula-main">연가보상비 = 시급 × 잔여연차일수 × 8h</div>
+        <div class="formula-sub">
+          시급 = <span class="formula-highlight">⌈ 월 통상임금 ÷ 209 ⌉</span> &nbsp;(원 단위 올림 적용)<br>
+          209h = (주40h + 주휴8h) × 52주 ÷ 12개월 = 208.57h → <span class="formula-highlight">209h</span> (반올림)<br>
+          잔여연차 × 8h = 1일 = 8시간 근무 기준
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-icon">📐</span><span class="card-title-text">계산 예시</span></div>
+        <table class="guide-table">
+          <thead><tr><th>항목</th><th>금액 / 일수</th><th>계산</th></tr></thead>
+          <tbody>
+            <tr><td class="th">기본급</td><td class="tc">2,300,000원</td><td rowspan="3" style="vertical-align:middle;">합산</td></tr>
+            <tr><td class="th">정액식대</td><td class="tc">200,000원</td></tr>
+            <tr><td class="th">직급수당</td><td class="tc">100,000원</td></tr>
+            <tr><td class="th">월 통상임금 합계</td><td class="tc"><strong>2,600,000원</strong></td><td>기본급 + 식대 + 직급수당</td></tr>
+            <tr><td class="th">시급</td><td class="tc"><strong>12,440원</strong></td><td>⌈2,600,000 ÷ 209⌉ = ⌈12,440.19⌉ = 12,441원 → 12,441원</td></tr>
+            <tr><td class="th">잔여연차</td><td class="tc">10일</td><td>소멸시효 적용 유효 연차</td></tr>
+            <tr><td class="th" style="color:#4a6fa5; font-size:14px;">연가보상비</td><td class="tc" style="font-weight:800; color:#4a6fa5; font-size:15px;">995,280원</td><td>12,441 × 10 × 8 = 995,280원</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 크로스체크 ══════════ -->
+    <div class="section" id="cross-check">
+      <div class="section-tag">검증 포인트</div>
+      <div class="section-title">크로스체크 — 임금 정확성 검증</div>
+      <div class="section-subtitle">산출 전 아래 항목을 반드시 확인하여 오류를 예방하세요.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-icon">✅</span><span class="card-title-text">통상임금 검증 체크리스트</span></div>
+        <ul class="check-list">
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>기본급이 실제 지급액과 일치하는가?</strong>
+              <span>급여대장(또는 근로계약서)의 「월정급여」 또는 「기본급」과 대조하세요. 연봉제인 경우 연봉 ÷ 12로 환산합니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>식대가 전 직원 일률 지급인가?</strong>
+              <span>일부 직원만 지급하거나 실비 교통비로 지급하는 경우 통상임금에서 제외됩니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>상여금이 정기적으로 지급되는가?</strong>
+              <span>격월 또는 분기 지급 상여금도 정기성이 있으면 포함. 비정기 인센티브·KPI 성과급은 제외.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-no">✕</span>
+            <div class="check-text">
+              <strong>시간외수당·야간수당·휴일수당이 포함되지 않았는가?</strong>
+              <span>초과근로 대가는 통상임금이 아닙니다. 「추가수당」 명목으로 지급된 경우 제외해야 합니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-no">✕</span>
+            <div class="check-text">
+              <strong>실비 변상 성격 수당이 포함되지 않았는가?</strong>
+              <span>교통비(실비), 식비(실비 정산), 출장 실비 등은 통상임금에서 제외됩니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-warn">△</span>
+            <div class="check-text">
+              <strong>근속수당 지급 기준을 확인했는가?</strong>
+              <span>기관별로 근속수당 지급 테이블이 다릅니다. 실제 지급되는 금액을 확인 후 입력하세요.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-warn">△</span>
+            <div class="check-text">
+              <strong>상여금은 월 환산액으로 입력했는가?</strong>
+              <span>연간 300%를 지급하는 경우: (기본급 × 3) ÷ 12 = 월 환산 상여금을 입력합니다.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-icon">📋</span><span class="card-title-text">연차 검증 체크리스트</span></div>
+        <ul class="check-list">
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>임용일이 최초 계약 시작일과 일치하는가?</strong>
+              <span>재계약·갱신이 있어도 최초 계약일로부터 연속 근속 기간을 계산해야 합니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>사용한 연차가 빠짐없이 반영되었는가?</strong>
+              <span>연도별 연차 사용 내역을 인사 기록과 대조하여 「사용연가」란에 정확히 입력하세요.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-ok">✓</span>
+            <div class="check-text">
+              <strong>소멸시효 기준일이 올바른가?</strong>
+              <span>퇴직일 기준으로 계산하는 경우 소멸시효 기준일을 퇴직일로 변경하세요.</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-warn">△</span>
+            <div class="check-text">
+              <strong>1년차 월별 연차 처리가 정확한가?</strong>
+              <span>입사 첫 해(1년차) 월별 연차(최대 11일)는 [월별] 행으로 별도 표시됩니다. 이미 사용한 월별 연차가 있다면 1년차 「사용연가」란에 입력하세요. 마지막 만근 이후 잔여기간의 월별 연차는 계산에 포함되지 않습니다.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 엑셀 업로드 ══════════ -->
+    <div class="section" id="excel">
+      <div class="section-tag">엑셀 업로드 가이드</div>
+      <div class="section-title">엑셀 파일 작성 요령</div>
+
+      <div class="alert-box alert-warning">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">자주 발생하는 오류 및 해결 방법</div>
+          <div class="alert-text">
+            <strong>날짜 형식 오류:</strong> 엑셀에서 날짜 셀을 자동 인식하면 "2020-03-01" 대신 "2020.3.1" 또는 숫자(43891)로 저장될 수 있습니다.<br>
+            → 해당 열을 <strong>텍스트 형식</strong>으로 설정하거나, CSV로 저장하면 그대로 유지됩니다.<br><br>
+            <strong>인코딩 오류:</strong> 한글이 깨지는 경우 파일을 <strong>UTF-8(BOM 포함)</strong>으로 저장하세요.<br>
+            → 엑셀: 다른 이름으로 저장 → CSV UTF-8 (쉼표로 분리) 선택<br><br>
+            <strong>빈 행 오류:</strong> 데이터 중간에 빈 행이 있으면 건너뜁니다. 연속으로 입력하세요.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-icon">📝</span><span class="card-title-text">CSV 작성 예시 (1행: 헤더, 2행~: 데이터)</span></div>
+        <div style="background:#1a2332; border-radius:8px; padding:16px; font-family:'Courier New',monospace; font-size:12px; color:#7ec8f0; overflow-x:auto; line-height:2;">
+          사번,성명,소속,직종,임용일,퇴직예정일,퇴직사유,기본급,정액식대,직급수당,직무수당,기술수당,근속수당,상여금,잔여연차<br>
+          <span style="color:#94b8d4;">123456,홍길동,총무처,계약직,2020-03-01,2026-03-31,계약만료,2300000,200000,0,0,0,0,0,10</span><br>
+          <span style="color:#94b8d4;">234567,김영희,기획처,무기계약직,2018-09-01,,재직중,2100000,200000,50000,0,0,30000,250000,7</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ FAQ ══════════ -->
+    <div class="section" id="faq">
+      <div class="section-tag">자주 묻는 질문</div>
+      <div class="section-title">FAQ</div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">계약직에서 무기계약직으로 전환된 직원의 임용일은 어떻게 입력하나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          <strong>최초 계약 시작일</strong>을 입력하세요. 전환일을 입력하면 근속기간이 짧게 계산되어 연차 발생이 과소 산정됩니다.<br><br>
+          대법원은 동일 사용자 아래에서 계약직→무기계약직으로 전환된 경우 계속근로 기간의 단절이 없는 것으로 판단하고 있습니다.
+          단, 실제 계약서와 인사 기록을 반드시 확인하세요.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">연차 발생 현황에서 월별 연차가 보이는데, 잔여연차 표에 어떻게 반영해야 하나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          「↓ 아래 연차 표에 자동 적용」 버튼을 누르면 <strong>근속 연차별로 구분된 발생 일수</strong>가 자동 입력됩니다.<br><br>
+          표는 달력 연도 대신 <strong>근속 순서(1년차·2년차…)</strong>로 표시됩니다.<br>
+          • <strong>1년차</strong> [월별] — 입사일~첫 만근일 전날 기간의 월별 연차 합계 (최대 11일)<br>
+          • <strong>2년차~</strong> [만근] — 각 만근 기념일에 발생한 연도별 연차 (15일~25일)<br><br>
+          마지막 만근 이후 미완성 기간(퇴직 전 잔여기간)의 월별 연차는 계산에 포함되지 않습니다.<br>
+          이미 사용한 연차가 있다면 해당 연차의 「사용연가」란에 입력하세요.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">브라우저를 닫으면 데이터가 사라지나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          네. 이 시스템은 데이터를 <strong>브라우저 임시 메모리(In-Memory)</strong>에 저장합니다.<br>
+          브라우저를 닫거나 페이지를 새로고침하면 모든 데이터가 초기화됩니다.<br><br>
+          작업 중간에 중요한 데이터는 「📊 결과 엑셀 다운로드」로 저장해 두거나, PDF를 출력해 보관하세요.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">시급 계산 시 왜 '원단위 올림'을 적용하나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          근로기준법 시행령 제6조에 따른 시급 산정 시, 소수점 이하가 발생하는 경우 <strong>근로자에게 유리한 방향</strong>으로
+          올림(⌈ ⌉) 처리하는 것이 일반적인 실무 관행입니다.<br><br>
+          예) 2,600,000 ÷ 209 = 12,440.19… → <strong>12,441원</strong> 적용
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">정기상여금의 월 환산액은 어떻게 계산하나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          <strong>연간 지급 총액 ÷ 12</strong>를 입력합니다.<br><br>
+          예시:<br>
+          • 기본급 200만원 × 연 400%(= 800만원) → 800만원 ÷ 12 = <strong>666,667원</strong><br>
+          • 기본급 200만원 × 분기 100%(= 400만원) → 400만원 ÷ 12 = <strong>333,333원</strong><br><br>
+          2024.12.19. 대법원 전원합의체(2023다302838) 판결로 재직 조건부 상여금도 통상임금에 포함되므로,
+          기관의 취업규칙·단체협약을 확인하여 지급되는 상여금 전액을 반영하세요.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">퇴직일이 확정되지 않은 재직 중인 직원도 계산 가능한가요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          가능합니다. 퇴직(예정)일을 비워두면 연차 발생 계산 시 <strong>오늘 날짜</strong>까지의 발생 연차를 계산합니다.<br>
+          재직기간 표시도 「오늘 기준」으로 표시됩니다.<br><br>
+          향후 예산 추정 목적이라면 예정 퇴직일을 입력하면 해당 시점까지의 발생 연차를 미리 계산할 수 있습니다.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span class="faq-q-badge">Q</span>
+          <span class="faq-q-text">이 시스템의 계산 결과가 법적 효력이 있나요?</span>
+          <span class="faq-arrow">›</span>
+        </div>
+        <div class="faq-a">
+          이 시스템은 <strong>업무 편의를 위한 보조 도구</strong>입니다. 법령에 근거한 공식을 사용하고 있으나,
+          최종 지급 금액은 반드시 관련 법령·기관 내규·근로계약서를 종합적으로 검토하여 결정해야 합니다.<br><br>
+          분쟁이 발생하거나 판단이 어려운 경우 고용노동부 또는 법률 전문가에게 문의하세요.
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ══════════ 법령 목록 ══════════ -->
+    <div class="section" id="lawref">
+      <div class="section-tag">법령 참조</div>
+      <div class="section-title">관련 법령 및 판례 목록</div>
+
+      <div class="law-summary-grid">
+        <div class="law-card">
+          <div class="law-card-title">⚖️ 근로기준법 제49조</div>
+          <div class="law-card-body">
+            <strong>임금채권의 소멸시효</strong><br>
+            임금채권은 3년간 행사하지 아니하면 소멸<br>
+            <small style="color:#8a97a8;">법률 제19611호</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">⚖️ 근로기준법 제60조</div>
+          <div class="law-card-body">
+            <strong>연차유급휴가</strong><br>
+            1년 미만 월 1일, 1년 이상 15일~25일<br>
+            <small style="color:#8a97a8;">법률 제19611호</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">⚖️ 근로기준법 시행령 제6조</div>
+          <div class="law-card-body">
+            <strong>통상임금의 정의 및 시급 산정</strong><br>
+            월급 ÷ 209h = 시급<br>
+            <small style="color:#8a97a8;">대통령령 제34603호</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">🏛️ 대법원 2024.12.19.</div>
+          <div class="law-card-body">
+            <strong>통상임금 고정성 요건 폐기</strong><br>
+            2023다302838 전원합의체<br>
+            <small style="color:#8a97a8;">정기상여금 통상임금 포함 확정</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">🏛️ 대법원 2013.12.18.</div>
+          <div class="law-card-body">
+            <strong>통상임금 판단 기준 (구 기준)</strong><br>
+            2012다89399 전원합의체<br>
+            <small style="color:#8a97a8;">정기성·일률성·고정성 3요건 판시</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">🏛️ 대법원 2013.12.18.</div>
+          <div class="law-card-body">
+            <strong>정액 식비의 통상임금 해당성</strong><br>
+            2013다28926<br>
+            <small style="color:#8a97a8;">전 직원 일률 지급 식대 → 통상임금</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">⚖️ 근로기준법 제61조</div>
+          <div class="law-card-body">
+            <strong>연차유급휴가 사용 촉진</strong><br>
+            사용자 의무 이행 시 미사용 휴가 보상 불요<br>
+            <small style="color:#8a97a8;">사용 촉진 절차 미이행 시 보상 의무 발생</small>
+          </div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">⚖️ 근로기준법 제2조</div>
+          <div class="law-card-body">
+            <strong>임금의 정의</strong><br>
+            사용자가 근로의 대가로 지급하는 일체의 금품<br>
+            <small style="color:#8a97a8;">통상임금 포함 기준의 상위 정의</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box alert-info">
+        <div class="alert-icon">🔗</div>
+        <div class="alert-body">
+          <div class="alert-title">법령 원문 확인</div>
+          <div class="alert-text">
+            법령 원문은 <strong>국가법령정보센터(law.go.kr)</strong>에서 확인하실 수 있습니다.<br>
+            판례 원문은 <strong>대법원 종합법률정보(glaw.scourt.go.kr)</strong>에서 확인하실 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- 푸터 -->
+<div class="guide-footer">
+  <strong>연가보상비 산출 시스템</strong> — 사용자 가이드<br>
+  작성: 울산대학교 총무처 총무인사팀 &nbsp;|&nbsp; 최종 업데이트: 2026년 3월<br>
+  <span style="font-size:11px;">본 가이드는 업무 참고용이며, 법령 해석 또는 구체적인 사안에 대한 법적 조언을 제공하지 않습니다. 분쟁 발생 시 고용노동부 또는 법률 전문가에게 문의하세요.</span>
+</div>
+
+<script>
+  /* FAQ 토글 */
+  function toggleFaq(el) {
+    const item = el.closest('.faq-item');
+    item.classList.toggle('open');
+  }
+
+  /* 목차 활성화 */
+  const sections = document.querySelectorAll('.section[id]');
+  const tocLinks  = document.querySelectorAll('.toc-item');
+  const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`.toc-item[href="#${entry.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-80px 0px -60% 0px' });
+  sections.forEach(s => observer.observe(s));
+  // 뒤로가기 링크: 현재 파일명에서 -guide 제거하여 계산기 파일명 자동 연결
+  (function(){
+    var fn=(location.pathname.split('/').pop()||'').replace(/-guide\.html$/i,'').replace(/\.html$/i,'');
+    var el=document.getElementById('backLink');
+    if(el) el.href=(fn||'leave-calculator')+'.html';
+  })();
+</script>
+</body>
+</html>
